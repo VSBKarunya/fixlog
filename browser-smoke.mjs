@@ -36,13 +36,13 @@ try {
   await form.waitFor({state:'hidden'});
   const detail = page.getByRole('region',{name:'Request details'});
   await detail.getByRole('heading',{name:'Projector issue'}).waitFor();
-  await detail.getByLabel('Status',{exact:true}).selectOption('In progress');
-  await detail.getByLabel('Assigned to').fill('AV team');
-  await detail.getByLabel('Progress note').fill('Inspection scheduled');
+  await detail.getByRole('combobox',{name:'Status',exact:true}).selectOption('In progress');
+  await detail.getByRole('textbox',{name:'Assigned to'}).fill('AV team');
+  await detail.getByRole('textbox',{name:'Progress note'}).fill('Inspection scheduled');
   await detail.getByRole('button',{name:'Save update'}).click();
   await detail.getByText('Inspection scheduled',{exact:true}).waitFor();
-  await detail.getByLabel('Status',{exact:true}).selectOption('Resolved');
-  await detail.getByLabel('Resolution / reopening note (required)').fill('Replaced faulty cable');
+  await detail.getByRole('combobox',{name:'Status',exact:true}).selectOption('Resolved');
+  await detail.getByRole('textbox',{name:'Resolution / reopening note (required)'}).fill('Replaced faulty cable');
   await detail.getByRole('button',{name:'Save update'}).click();
   await detail.getByText('Replaced faulty cable',{exact:true}).waitFor();
   const stored = await mongo.db(database).collection('tickets').findOne({title:'Projector issue'});

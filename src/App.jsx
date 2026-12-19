@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
-import { AlertTriangle, ArrowDown, ArrowRight, CheckCircle2, ClipboardList, Clock, Filter, Hammer, MapPin, Plus, RefreshCw, Search, User, Wrench, X } from 'lucide-react';
+import { cloneElement, useEffect, useId, useRef, useState } from 'react';
+import { AlertTriangle, ArrowRight, CheckCircle2, ClipboardList, Clock, Filter, Hammer, MapPin, Plus, RefreshCw, Search, User, Wrench, X } from 'lucide-react';
 import { categories, priorities, statuses } from '../shared/tickets.js';
 
 const date = value => new Intl.DateTimeFormat('en-IN', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(value));
@@ -26,7 +26,11 @@ export function App({ service, demo }) {
     if (pendingLoad.current) return;
     pendingLoad.current = true;
     setLoading(true); setError('');
-    try { setTickets(await service.list()); }
+    try {
+      const records = await service.list();
+      setTickets(records);
+      setSelected(current => current && records.some(ticket => ticket.id === current) ? current : records[0]?.id ?? null);
+    }
     catch (failure) { setError(failure.message); }
     finally { setLoading(false); pendingLoad.current = false; }
   }
@@ -120,7 +124,13 @@ function Detail({ ticket, onSave, saving, onRefresh }) {
     <div className="detail-section"><h3>Activity history <span>{ticket.history.length}</span></h3><ol className="timeline">{[...ticket.history].reverse().map((event, index) => <li key={`${event.at}-${index}`}><span className="timeline-dot" /><div><strong>{event.text}</strong><time>{date(event.at)}</time>{event.note && <p>{event.note}</p>}</div></li>)}</ol></div>
   </>;
 }
-function Field({ label, full, error, children }) { return <label className={full ? 'full' : undefined}><span>{label}</span>{children}{error && <span className="field-error">{error}</span>}</label>; }
+function Field({ label, full, error, children }) {
+  const id = useId();
+  return <div className={full ? 'form-field full' : 'form-field'}><label htmlFor={id}>{label}</label>
+    {cloneElement(children, { id, 'aria-invalid': Boolean(error), 'aria-describedby': error ? `${id}-error` : undefined })}
+    {error && <span id={`${id}-error`} className="field-error">{error}</span>}
+  </div>;
+}
 
 function CreateDialog({ onSave, onClose }) {
   const modal = useRef(null);
