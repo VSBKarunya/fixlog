@@ -31,7 +31,9 @@ export function updateTicket(ticket, input, now = new Date()) {
   const status = input?.status;
   const priority = input?.priority;
   const assignee = text(input?.assignee, 'assignee', 80, fields, status === 'In progress');
-  const note = text(input?.note, 'note', 500, fields, status === 'Resolved' && ticket.status !== 'Resolved' || ticket.status === 'Resolved' && status === 'Open');
+  const resolving = status === 'Resolved' && ticket.status !== 'Resolved';
+  const reopening = ticket.status === 'Resolved' && status === 'Open';
+  const note = text(input?.note, 'note', 500, fields, resolving || reopening);
   if (!statuses.includes(status)) fields.status = 'Choose a status.';
   if (!priorities.includes(priority)) fields.priority = 'Choose a priority.';
   if (ticket.status === 'Resolved' && status === 'In progress') fields.status = 'Reopen the request before starting work.';

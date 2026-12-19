@@ -30,3 +30,19 @@ test('validates requests, returns 404 for missing IDs and rejects malformed JSON
   assert.equal((await fetch(base+'/tickets',{method:'POST',headers:{'Content-Type':'application/json'},body:'{'})).status,400);
   assert.equal((await fetch(base+'/health')).status,200);
 });
+
+
+test('rejects unassigned work through HTTP and accepts exactly one update at the same version', async () => {
+  const created = await (await send('/tickets', 'POST', { ...input, title: 'Concurrent repair' })).json();
+  const path = `/tickets/${created.id}`;
+  const invalid = await send(path, 'PATCH', { version: 1, status: 'In progress', priority: 'High', assignee: '' });
+  assert.equal(invalid.status, 400);
+  assert.ok((await invalid.json()).fields.assignee);
+  const change = { version: 1, status: 'In progress', priority: 'High', assignee: 'AV team', note: 'Inspection' };
+  const results = await Promise.all(Array.from({ length: 10 }, () => send(path, 'PATCH', change)));
+  assert.equal(results.filter(response => response.status === 200).length, 1);
+  assert.equal(results.filter(response => response.status === 409).length, 9);
+  const stored = await repository.get(created.id);
+  assert.equal(stored.version, 2);
+  assert.equal(stored.history.length, 2);
+});
