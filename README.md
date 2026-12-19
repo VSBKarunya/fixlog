@@ -2,6 +2,10 @@
 
 FixLog is a small maintenance request tracker for college facilities, labs and classrooms. Scattered messages about broken equipment, plumbing or electrical issues are difficult to follow. FixLog allows a reporter to describe an issue, a maintenance coordinator to prioritise and assign it, and staff to preserve a timestamped work history until the issue is resolved.
 
+[Interactive browser demo](https://vsbkarunya.github.io/fixlog/) · [Automated test results](https://github.com/VSBKarunya/fixlog/actions/runs/50529634359)
+
+The hosted demo uses fictional records and browser storage. The local MERN setup below uses the actual Express API and MongoDB.
+
 ## What it does
 
 - Create a request with title, location, reporter, description, category and priority.
@@ -73,7 +77,7 @@ npx playwright install chromium
 TEST_MONGODB_URI=mongodb://127.0.0.1:27017 npm run test:browser
 ```
 
-The supplied browser test exercises creating, assigning, resolving and reloading a request with a temporary MongoDB database. CI is configured to start MongoDB and run all tests. Locally, eight tests passed and the MongoDB test was skipped because the database and driver were unavailable. The interactive demo was also manually exercised in Chrome, including reporting, assignment, resolution and activity history. Production and demo builds succeeded. The public CI result is pending publication.
+The supplied browser test exercises creating, assigning, resolving and reloading a request with a temporary MongoDB database. CI is configured to start MongoDB and run all tests. Locally, eight tests passed and the MongoDB test was skipped because the database and driver were unavailable. The interactive demo was also manually exercised in Chrome, including reporting, assignment, resolution and activity history. Production and demo builds succeeded. The [first public CI run](https://github.com/VSBKarunya/fixlog/actions/runs/50529634359) completed successfully, including the MongoDB integration and browser smoke tests.
 
 ## Known limitations
 
